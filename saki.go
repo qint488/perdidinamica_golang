@@ -6,6 +6,7 @@ import (
 	"os"
 )
 
+// ghjwthdfrf
 const rho = 7800.0
 
 const c11_ferrite = 230e9
