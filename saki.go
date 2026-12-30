@@ -455,18 +455,6 @@ func (p *Particle) InitPhysics(angle float64, ferrite_tens, austenite_tens [3][3
 	}
 }
 func (p *Particle) InitialAndElasticStatesFindNeighbors3d(particles []Particle, horizon float64, bi Bicrystal) {
-	// for _, otherparticle := range particles {
-	// 	if p.Index == otherparticle.Index {
-	// 		continue
-	// 	}
-	// 	nx := bi.N_austenite + bi.N_ferrite
-	// 	diffx := float64(p.Index%nx - otherparticle.Index%nx)
-	// 	diffy := float64(p.Index%bi.N_y - otherparticle.Index%bi.N_y)
-	// 	diffz := float64(p.Index%bi.N_z - otherparticle.Index%bi.N_z)
-	// 	if math.Abs(diffx)*horizon < horizon && math.Abs(diffy)*horizon < horizon && math.Abs(diffz)*horizon < horizon {
-	// 		p.NeighborsIdx = append(p.NeighborsIdx, otherparticle.Index)
-	// 	}
-	// }
 	nz := bi.N_z
 	ny := bi.N_y
 	nx := bi.N_austenite + bi.N_ferrite
