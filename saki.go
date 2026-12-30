@@ -350,69 +350,6 @@ type Particle struct {
 	NeighborsIdx    []int64
 }
 
-// func new_particle(index, phase_id int, r, f, f_p [3][3]float64, ferrite_elastic_tensor, austenite_elastic_tensor [3][3][3][3]float64, critical_stress, angle, tau_c_ferrite, tau_c_austenite float64, bBCC, nBCC, bFCC, nFCC [12][3]float64, x_ref, x_curr [3]float64) Particle {
-// 	angle_rad := to_radians(angle)
-
-// 	cos_A := math.Cos(angle_rad)
-// 	sin_A := math.Sin(angle_rad)
-
-// 	r = [3][3]float64{
-// 		{cos_A, -sin_A, 0.0},
-// 		{sin_A, cos_A, 0.0},
-// 		{0.0, 0.0, 1.0},
-// 	}
-
-// 	var I [3][3]float64
-// 	for i := 0; i < 3; i++ {
-// 		I[i][i] = 1.0
-// 	}
-// 	f = I
-// 	f_p = I
-// 	const (
-// 		FERRITE   = 0
-// 		AUSTENITE = 1
-// 	)
-// 	var (
-// 		b_rot       [12][3]float64
-// 		n_rot       [12][3]float64
-// 		elastic_rot [3][3][3][3]float64
-// 		tau_c       float64
-// 	)
-// 	if phase_id == FERRITE {
-// 		for i := 0; i < 12; i++ {
-// 			b_rot[i] = matr_vec_mul3x1(r, bBCC[i])
-// 			n_rot[i] = matr_vec_mul3x1(r, nBCC[i])
-// 		}
-// 		elastic_rot = rotate_elas_tens(ferrite_elastic_tensor, r)
-
-// 		tau_c = tau_c_ferrite
-
-// 	} else {
-// 		for i := 0; i < 12; i++ {
-// 			b_rot[i] = matr_vec_mul3x1(r, bFCC[i])
-// 			n_rot[i] = matr_vec_mul3x1(r, nFCC[i])
-// 		}
-// 		elastic_rot = rotate_elas_tens(austenite_elastic_tensor, r)
-
-// 		tau_c = tau_c_austenite
-// 	}
-// 	return Particle{
-// 		Index:           index,
-// 		X_ref:           x_ref,
-// 		X_curr:          x_ref,
-// 		Phase_id:        phase_id,
-// 		Angle:           angle_rad,
-// 		R:               r,
-// 		F:               f,
-// 		F_p:             f_p,
-// 		Burgers_vec:     b_rot,
-// 		Normal_vec:      n_rot,
-// 		Elastic_tensor:  elastic_rot,
-// 		Critical_stress: tau_c,
-// 		// Force, U_curr, U_prev, K_tensor, K_inv, Stress зануляются автоматически
-// 	}
-// }
-
 func new_particle(index int64, x_ref [3]float64, phase_id int) Particle {
 	var I [3][3]float64
 	for i := 0; i < 3; i++ {
