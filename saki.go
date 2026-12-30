@@ -22,6 +22,14 @@ const tau_c_austenite = 100e6
 const gamma_0 = 2e-5
 const n_exp = 20.0
 
+// Help functions like sqrt and some shi
+func absInt64(x int64) int64 {
+	if x < 0 {
+		return -x
+	}
+	return x
+}
+
 // math Block 3x3 or 3x1 format
 func normalize3x1(v [3]float64) [3]float64 {
 	length := math.Sqrt(v[0]*v[0] + v[1]*v[1] + v[2]*v[2])
@@ -447,18 +455,61 @@ func (p *Particle) InitPhysics(angle float64, ferrite_tens, austenite_tens [3][3
 	}
 }
 func (p *Particle) InitialAndElasticStatesFindNeighbors3d(particles []Particle, horizon float64, bi Bicrystal) {
-	for _, otherparticle := range particles {
-		if p.Index == otherparticle.Index {
+	// for _, otherparticle := range particles {
+	// 	if p.Index == otherparticle.Index {
+	// 		continue
+	// 	}
+	// 	nx := bi.N_austenite + bi.N_ferrite
+	// 	diffx := float64(p.Index%nx - otherparticle.Index%nx)
+	// 	diffy := float64(p.Index%bi.N_y - otherparticle.Index%bi.N_y)
+	// 	diffz := float64(p.Index%bi.N_z - otherparticle.Index%bi.N_z)
+	// 	if math.Abs(diffx)*horizon < horizon && math.Abs(diffy)*horizon < horizon && math.Abs(diffz)*horizon < horizon {
+	// 		p.NeighborsIdx = append(p.NeighborsIdx, otherparticle.Index)
+	// 	}
+	// }
+	nz := bi.N_z
+	ny := bi.N_y
+	nx := bi.N_austenite + bi.N_ferrite
+
+	px := (p.Index / (nz * ny)) % nx
+	py := (p.Index / nz) % ny
+	pz := p.Index % nz
+
+	r := math.Ceil(horizon / bi.Spacing)
+	h2 := horizon * horizon
+	for _, other := range particles {
+		if p.Index == other.Index || particleAlreadyNeigbor(p.NeighborsIdx, other.Index) {
 			continue
 		}
-		nx := bi.N_austenite + bi.N_ferrite
-		diffx := float64(p.Index%nx - otherparticle.Index%nx)
-		diffy := float64(p.Index%bi.N_y - otherparticle.Index%bi.N_y)
-		diffz := float64(p.Index%bi.N_z - otherparticle.Index%bi.N_z)
-		if math.Abs(diffx)*horizon < horizon && math.Abs(diffy)*horizon < horizon && math.Abs(diffz)*horizon < horizon &&{
-			p.NeighborsIdx = append(p.NeighborsIdx, otherparticle.Index)
+		ox := (other.Index / (nz * ny)) % nx
+		oy := (other.Index / nz) % ny
+		oz := other.Index % nz
+
+		if absInt64(px-ox) > int64(r) || absInt64(py-oy) > int64(r) || absInt64(pz-oz) > int64(r) {
+			continue
+		}
+		if ox < 0 || ox >= nx {
+			continue
+		}
+
+		dx := other.X_ref[0] - p.X_ref[0]
+		dy := other.X_ref[1] - p.X_ref[1]
+		dz := other.X_ref[2] - p.X_ref[2]
+
+		if dx*dx+dy*dy+dz*dz < h2 {
+			p.NeighborsIdx = append(p.NeighborsIdx, other.Index)
+			other.NeighborsIdx = append(other.NeighborsIdx, p.Index)
 		}
 	}
+}
+
+func particleAlreadyNeigbor(Neighbors []int64, foundIdx int64) bool {
+	for _, idxValue := range Neighbors {
+		if idxValue == foundIdx {
+			return true
+		}
+	}
+	return false
 }
 func (p *Particle) FindNeighbors(particles []Particle, horizon float64) {
 	for _, otherparticle := range particles {
