@@ -602,7 +602,7 @@ func (bc *Bicrystal) update_deformation_gradient() {
 			dist := linalg_norm3x1(xi)
 			weight := math.Exp(-(dist * dist))
 
-			// F += weight * (dy ⊗ xi) * Volume
+			// F += weight * (dy  xi) * Volume
 			outer := outer_mult_vec3x3(dy, xi)
 			scaledOuter := matr_and_number_mul3x3(outer, weight*bc.Volume)
 			F = matr_sum3x3(F, scaledOuter)
